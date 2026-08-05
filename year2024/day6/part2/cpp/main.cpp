@@ -30,6 +30,7 @@ int main() {
   auto room = Room::Create(input_data);
   if (room == nullptr) {
     std::cerr << "cannot open file " << input_file << std::endl;
+    //std::ifstream destructor close the stream
     return 1;
   }
 
