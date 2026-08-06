@@ -1,2 +1,5 @@
 configure_file(../../input_data.txt ${CMAKE_BINARY_DIR}/year${current_year}/day${day}/part${part}/cpp/input_data.txt COPYONLY)
+if(EXISTS "../../test_data.txt")
+  configure_file(../../test_data.txt ${CMAKE_BINARY_DIR}/year${current_year}/day${day}/part${part}/cpp/test_data.txt COPYONLY)
+endif()
 set(target year${current_year}_day${day}_part${part})
