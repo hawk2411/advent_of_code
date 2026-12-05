@@ -70,4 +70,5 @@ add_subdirectory(year2022/day10/part1/cpp)
 
 add_subdirectory(year2023)
 add_subdirectory(year2024)
+add_subdirectory(year2026)
 
