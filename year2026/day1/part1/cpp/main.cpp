@@ -1,11 +1,29 @@
 #include <iostream>
 #include <fstream>
 #include <string>
-#include <vector>
 #include <cmath>
+#include <map>
+#include <array>
+#include <ranges>
 #include <trim_functions.h>
 
+static void shift_ids_right(std::array<std::pair<int,int>,3>& sorted_ids, int position) {
+    if ( position >= sorted_ids.size() || position < 0 ) {
+        return;
+    }
+    auto cp = sorted_ids.at(position);
+    for (auto pos = position+1; pos < sorted_ids.size(); ++pos) {
+        if (cp.second > sorted_ids.at(pos).second) {
+            shift_ids_right(sorted_ids, pos);
+            sorted_ids[pos] = cp;
+            break;
+        }
+    }
+}
+
 int main() {
+
+    std::array sorted_ids = { std::pair{0,0}, std::pair{0,0}, std::pair{0,0}};
 
     const std::string input_file = "./input_data.txt";
     std::ifstream input_data(input_file);
@@ -15,8 +33,7 @@ int main() {
     }
     long sum  = 0;
 
-    std::vector<int> left_numbers;
-    std::vector<int> right_numbers;
+    std::map<int, int> ids;
 
     std::string text_line;
     while(std::getline(input_data, text_line)) {
@@ -26,19 +43,29 @@ int main() {
         }
         std::size_t pos{0};
         auto number = std::stoi(text_line, &pos);
-        left_numbers.push_back(number);
 
-        auto secondString = string_functions::trim(text_line.substr(pos));
-        number = std::stoi(secondString, &pos);
-        right_numbers.push_back(number);
+        auto insert_result = ids.insert(std::make_pair(number, 1));
+        if(!insert_result.second) {
+            auto count = ids.at(number);
+            ids[number] = ++count;
+        }
     }
-    std::ranges::sort(left_numbers);
-    std::ranges::sort(right_numbers);
-    for( auto i = 0; i < left_numbers.size(); i++)
-    {
-        sum += std::abs(right_numbers[i] - left_numbers[i]);
+
+    for( const auto& [id, count] : ids)    {
+        for (auto i = 0; i < sorted_ids.size(); ++i) {
+            if (count > sorted_ids[i].second) {
+                shift_ids_right(sorted_ids, i);
+                sorted_ids[i] = std::pair(id, count);
+                break;
+            }
+        }
     }
-    std::cout << "Solution: " << sum << std::endl;
+    auto product = 1;
+    for (const auto &key: sorted_ids | std::views::keys) {
+        product *= key;
+    }
+
+    std::cout << "Solution: " << product << std::endl;
     return 0;
 }
 
