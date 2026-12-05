@@ -1,7 +1,6 @@
 #include <iostream>
 #include <fstream>
 #include <string>
-#include <cmath>
 #include <map>
 #include <array>
 #include <ranges>
@@ -13,7 +12,7 @@ static void shift_ids_right(std::array<std::pair<int,int>,3>& sorted_ids, int po
     }
     auto cp = sorted_ids.at(position);
     for (auto pos = position+1; pos < sorted_ids.size(); ++pos) {
-        if (cp.second > sorted_ids.at(pos).second) {
+        if (cp.second < sorted_ids.at(pos).second) {
             shift_ids_right(sorted_ids, pos);
             sorted_ids[pos] = cp;
             break;
@@ -23,7 +22,7 @@ static void shift_ids_right(std::array<std::pair<int,int>,3>& sorted_ids, int po
 
 int main() {
 
-    std::array sorted_ids = { std::pair{0,0}, std::pair{0,0}, std::pair{0,0}};
+    std::array sorted_ids = { std::pair{0,999}, std::pair{0,999}, std::pair{0,999}};
 
     const std::string input_file = "./input_data.txt";
     std::ifstream input_data(input_file);
@@ -53,7 +52,7 @@ int main() {
 
     for( const auto& [id, count] : ids)    {
         for (auto i = 0; i < sorted_ids.size(); ++i) {
-            if (count > sorted_ids[i].second) {
+            if (count < sorted_ids[i].second) {
                 shift_ids_right(sorted_ids, i);
                 sorted_ids[i] = std::pair(id, count);
                 break;
